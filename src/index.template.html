@@ -1,0 +1,898 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>打个字撒 · DigitZap v1.1 · 少儿拼音盲打闯关 · 小学1-6年级语文同步</title>
+<meta name="description" content="免费开源的小学1-6年级拼音盲打闯关游戏！融合植物守卫战、光之巨人打怪兽、方块矿洞建造、课本生字同步听写、多音字陷阱、错词大魔王、26键指法热力图与每日15分钟护眼打卡，零依赖打开即玩。">
+<meta property="og:title" content="打个字撒 · DigitZap v1.1 · 少儿拼音盲打闯关游戏">
+<meta property="og:description" content="把小学1-6年级语文课本生字变成植物打僵尸、奥特打怪兽与方块挖矿！自带26键指法热力图与每日15分钟护眼打卡，免费免安装打开即玩。">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#0b1020">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%2322d3ee'/%3E%3Cstop offset='100%25' stop-color='%23a855f7'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='PingFang SC,Microsoft YaHei,sans-serif' font-weight='900' font-size='36' fill='%23ffffff'%3E%E6%8B%BC%3C/text%3E%3C/svg%3E">
+<style>
+{{STYLE_BUNDLE}}
+</style>
+</head>
+<body class="kb-mechanical">
+
+<div id="imeToast" class="ime-toast">⚠️ 检测到系统中文输入法！请切换为英文 (ENG) 模式以直接练习拼音指法</div>
+<div id="appToast" class="app-toast" role="status" aria-live="polite"></div>
+<div id="achToast" class="ach-toast">
+  <div id="achToastIcon" style="font-size:28px;">🏆</div>
+  <div>
+    <div style="font-size:11px;color:#fbbf24;font-weight:800;">解锁新成就！</div>
+    <div id="achToastTitle" style="font-size:14px;font-weight:700;"></div>
+  </div>
+</div>
+
+<header id="appHeader">
+  <div class="brand" title="打个字撒 · DigitZap v1.1">
+    <div class="brand-logo">拼</div>
+    <h1>打个字撒</h1>
+  </div>
+
+  <div class="mode-tabs-wrap" id="modeTabsWrap">
+    <div class="mode-tabs" role="tablist" id="modeTabsBar">
+      <button class="mode-tab active" data-mode="dojo" title="8色指法分区与渐进词库训练">🥋 指法道场</button>
+      <button class="mode-tab" data-mode="defense" title="星际激光拦截与震荡波清屏">🚀 星际防线</button>
+      <button class="mode-tab" data-mode="boss" title="5大关卡Boss、错词大魔王与自制Boss">👑 关卡 Boss</button>
+      <button class="mode-tab" data-mode="sprint" title="60秒极限手速冲刺挑战">⚡ 60秒竞速</button>
+      <button class="mode-tab kids-tab-accent" data-mode="kids" title="奇趣冒险 · 植物守卫战 / 光之巨人 / 方块矿洞 / 萌蛋派对 / 神宠道场（5合1）">🎮 奇趣冒险<span class="mode-micro-dot" aria-hidden="true"></span></button>
+      <button class="mode-tab" data-mode="textbook" title="统编版小学1-6年级语文课本生字、多音字陷阱与家长自建听写">📚 课本生字</button>
+    </div>
+  </div>
+
+  <div class="header-right">
+    <button class="icon-btn hdr-neutral-pill header-daily-btn" id="dailyQuickBtn" title="每日15分钟打卡与护眼任务">⏱ <span id="hdrDailyTime">0/15分</span></button>
+
+    <div class="player-pill hdr-neutral-pill" id="profileBtn" title="查看成就与生涯战绩">
+      <span class="player-trophy" aria-hidden="true">🏆</span>
+      <span class="lv-text" id="hdrLevel">LV.1</span>
+      <div class="player-pill-meta">
+        <div class="hdr-rank-text" id="hdrRank">青铜新秀</div>
+        <div class="xp-bar-mini"><div class="xp-bar-mini-fill" id="hdrXpFill"></div></div>
+      </div>
+    </div>
+
+    <div class="toolbox-wrap" id="toolboxWrap">
+      <button class="icon-btn hdr-neutral-pill toolbox-btn" id="toolboxToggleBtn" type="button" aria-expanded="false" aria-controls="toolboxPopover" title="学习工具箱（26键热力图 / 错词本 / 盲盒技能 / 皮肤工坊）">
+        <span aria-hidden="true">🎒</span>
+        <span class="toolbox-btn-lbl">工具</span>
+        <span class="toolbox-badge" id="toolboxAlertBadge"></span>
+      </button>
+
+      <div class="toolbox-popover hidden" id="toolboxPopover" role="menu" aria-label="学习工具箱">
+        <div class="toolbox-popover-head">
+          <span>🎒 学习工具箱</span>
+          <span class="toolbox-esc-hint">Esc 关闭</span>
+        </div>
+        <div class="toolbox-grid">
+          <button class="toolbox-card" id="heatQuickBtn" type="button" role="menuitem" title="查看26键指法热力图与薄弱键诊断">
+            <span class="toolbox-card-icon">🔥</span>
+            <div class="toolbox-card-body">
+              <div class="toolbox-card-title">26键热力图</div>
+              <div class="toolbox-card-sub">薄弱键与指法诊断</div>
+            </div>
+          </button>
+
+          <button class="toolbox-card header-mistake-btn" id="mistakeQuickBtn" type="button" role="menuitem" title="查看错词本 & 讨伐错词大魔王">
+            <span class="toolbox-card-icon">📕</span>
+            <div class="toolbox-card-body">
+              <div class="toolbox-card-title">错词本 <span class="toolbox-card-cnt">(<span id="hdrMistakeCnt">0</span>)</span></div>
+              <div class="toolbox-card-sub">复习易错词 · 讨伐魔王</div>
+            </div>
+          </button>
+
+          <button class="toolbox-card header-skill-btn" id="equipQuickBtn" type="button" role="menuitem" title="拆盲盒 & 装备被动技能卡">
+            <span class="toolbox-card-icon">🃏</span>
+            <div class="toolbox-card-body">
+              <div class="toolbox-card-title">盲盒技能 <span class="toolbox-card-cnt">(<span id="hdrEquipCnt">0</span>/2)</span></div>
+              <div class="toolbox-card-sub">抽卡图鉴与技能槽</div>
+            </div>
+            <span class="ready-dot" id="hdrGachaDot" title="金币满100，可拆免费盲盒！"></span>
+          </button>
+
+          <button class="toolbox-card" id="skinBtn" type="button" role="menuitem" title="打开自定义皮肤工坊">
+            <span class="toolbox-card-icon">🎨</span>
+            <div class="toolbox-card-body">
+              <div class="toolbox-card-title">皮肤工坊</div>
+              <div class="toolbox-card-sub">6套主题与DIY配色</div>
+            </div>
+          </button>
+        </div>
+        <div class="toolbox-popover-foot">
+          <button class="toolbox-foot-btn" id="kbToggleBtn" type="button" title="显示/隐藏屏幕虚拟指法键盘">⌨️ 显示 / 隐藏指法键盘</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="sys-icon-group" role="group" aria-label="系统控制">
+      <button class="sys-icon-btn" id="soundBtn" type="button" title="开关机械键盘与游戏音效">🔊</button>
+      <span class="sys-icon-sep" aria-hidden="true"></span>
+      <button class="sys-icon-btn" id="fullscreenBtn" type="button" title="切换全屏沉浸模式">⛶</button>
+    </div>
+  </div>
+</header>
+
+<div class="mobile-bridge-bar" id="mobileBridgeBar">
+  <span>📱 手机可点击屏幕键盘抢先试玩；建议转发给微信<strong>「文件传输助手」</strong>在电脑端打开，配合真实键盘盲打效果翻倍！</span>
+  <div class="mobile-bridge-actions">
+    <button class="btn btn-secondary" id="copyPageUrlBtn" style="padding:4px 9px;font-size:11px;">📋 复制网址</button>
+    <button class="icon-btn" id="closeBridgeBarBtn" style="height:26px;min-width:26px;padding:0;font-size:11px;" title="关闭提示">✕</button>
+  </div>
+</div>
+
+<main>
+  <!-- HUD Bar -->
+  <section class="hud-bar">
+    <div class="stats-group">
+      <div class="stat-item">
+        <span class="stat-label">打字速度 (字/分)</span>
+        <span class="stat-value cyan" id="hudWpm">0</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-label">击键 (KPM)</span>
+        <span class="stat-value" id="hudKpm">0</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-label">正确率</span>
+        <span class="stat-value green" id="hudAcc">100%</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-label">当前得分</span>
+        <span class="stat-value amber" id="hudScore">0</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-label" id="hudTimerLabel">用时</span>
+        <span class="stat-value pink" id="hudTimer">00:00</span>
+      </div>
+    </div>
+
+    <div class="controls-group">
+      <select id="packSelect" class="styled-select" title="选择题库与训练课程">
+        <option value="home">课程1：基准键与入门单字 (85词)</option>
+        <option value="initials">课程2：声母与平翘舌专项 (85词)</option>
+        <option value="finals">课程3：复韵母与前后鼻音 (84词)</option>
+        <option value="daily" selected>词库4：高频日常双字词 (101词)</option>
+        <option value="idioms">词库5：经典四字成语 (80词)</option>
+        <option value="poetry">词库6：唐诗宋词名句 (70词)</option>
+        <option value="tech">词库7：科技与游戏热词 (80词)</option>
+        <option value="kids">词库8：少儿热门与校园趣味 (92词)</option>
+      </select>
+      <select id="diffSelect" class="styled-select" title="游戏难度" style="display:none;">
+        <option value="easy">难度：新兵 (慢速)</option>
+        <option value="normal" selected>难度：老兵 (标准)</option>
+        <option value="hard">难度：王牌 (极速)</option>
+      </select>
+      <button class="btn btn-gold" id="customBossBtn" style="display:none;">🛠️ 自制Boss</button>
+      <button class="btn btn-primary" id="startBtn">▶ 开始挑战</button>
+      <button class="btn btn-secondary" id="pauseBtn" disabled>⏸ 暂停</button>
+      <button class="icon-btn strip-toggle-btn" id="stripToggleBtn" title="折叠/展开上方选关与玩法栏" style="display:none;">🔼</button>
+    </div>
+  </section>
+
+  <!-- Stage Boss Selector Strip -->
+  <section class="boss-strip" id="bossStrip"></section>
+
+  <!-- Kids Hot-Theme Adventure Strip -->
+  <section class="kids-strip" id="kidsStrip">
+    <div class="kids-sub-tabs">
+      <button class="kids-sub-btn active" data-sub="pvz">🌻 植物守卫战</button>
+      <button class="kids-sub-btn" data-sub="ultra">⚡ 光之巨人打怪兽</button>
+      <button class="kids-sub-btn" data-sub="mining">⛏️ 方块矿洞建造</button>
+      <button class="kids-sub-btn" data-sub="party">🥚 萌蛋派对冲刺</button>
+      <button class="kids-sub-btn" data-sub="pet">🐉 神宠进化道场</button>
+    </div>
+    <div class="kids-right-bar">
+      <button class="linked-tb-pill" id="linkedTbPill" title="点击解除课本生字联动，恢复常规词库">🔗 课本联动中 ✕</button>
+      <span class="coin-pill" id="kidsCoinPill">🪙 100 金币</span>
+      <button class="gacha-open-btn" id="openGachaBtn">🎁 拆盲盒 / 图鉴 (<span id="gachaCountBadge">0</span>/16)<span class="ready-dot" id="kidsGachaDot"></span></button>
+    </div>
+    <div class="kids-pet-bar" id="kidsPetBar">
+      <span style="font-weight:800;">选择出战伙伴：</span>
+      <button class="pet-mini-btn active" data-pet="dragon">🔥 烈焰龙</button>
+      <button class="pet-mini-btn" data-pet="spark">⚡ 闪电鼠</button>
+      <button class="pet-mini-btn" data-pet="cube">🧩 魔方灵</button>
+      <button class="pet-mini-btn" data-pet="mecha">🤖 机甲兽</button>
+      <span id="petStageSummary" style="margin-left:auto;font-weight:700;color:var(--accent-amber);"></span>
+    </div>
+  </section>
+
+  <!-- Elementary Chinese Textbook Vocabulary Strip -->
+  <section class="textbook-strip" id="textbookStrip">
+    <div class="tb-top-row">
+      <div class="tb-grade-tabs" id="tbGradeTabs">
+        <button class="tb-grade-btn" data-grade="g1a" title="一年级上册（统编版）">📘 一上</button>
+        <button class="tb-grade-btn" data-grade="g1b" title="一年级下册（统编版）">📗 一下</button>
+        <button class="tb-grade-btn" data-grade="g2a" title="二年级上册（统编版）">📙 二上</button>
+        <button class="tb-grade-btn" data-grade="g2b" title="二年级下册（统编版）">📕 二下</button>
+        <button class="tb-grade-btn active" data-grade="g3a" title="三年级上册（统编版）">📘 三上</button>
+        <button class="tb-grade-btn" data-grade="g3b" title="三年级下册（统编版）">📗 三下</button>
+        <button class="tb-grade-btn" data-grade="g4a" title="四年级上册（统编版）">📙 四上</button>
+        <button class="tb-grade-btn" data-grade="g4b" title="四年级下册（统编版）">📕 四下</button>
+        <button class="tb-grade-btn" data-grade="g5a" title="五年级上册（统编版）">📘 五上</button>
+        <button class="tb-grade-btn" data-grade="g5b" title="五年级下册（统编版）">📗 五下</button>
+        <button class="tb-grade-btn" data-grade="g6a" title="六年级上册（统编版）">📙 六上</button>
+        <button class="tb-grade-btn" data-grade="g6b" title="六年级下册（统编版）">📕 六下</button>
+        <button class="tb-grade-btn" data-grade="poly" style="border-color:var(--accent-amber);color:var(--accent-amber);" title="小学高频易错多音字陷阱专项">🔀 多音字 <span class="new-dot">HOT</span></button>
+        <button class="tb-grade-btn" data-grade="custom" title="家长自建听写词包">✏️ 自建</button>
+      </div>
+      <div class="tb-actions">
+        <button class="btn btn-secondary" id="openTbEditorBtn">➕ 家长录入听写词</button>
+        <button class="btn btn-gold" id="playTbInKidsBtn" title="把当前选中的课本生字带去植物塔防或奥特曼打怪兽里边玩边背！">🎮 带去奇趣冒险玩！</button>
+      </div>
+    </div>
+    <div class="tb-units-row" id="tbUnitsRow"></div>
+  </section>
+
+  <!-- Main Stage -->
+  <section class="stage-wrapper" id="stageWrapper">
+    <div class="stage-left-hud" id="stageLeftHud" style="display:none;">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <div class="hearts-row" id="heartsRow">❤️❤️❤️❤️❤️</div>
+        <span style="font-size:12px;font-weight:800;color:var(--accent-cyan);background:rgba(15,23,42,0.78);padding:3px 9px;border-radius:8px;border:1px solid rgba(34,211,238,0.35);" id="waveTag">WAVE 1</span>
+      </div>
+      <div class="emp-box">
+        <span>⚡ 震荡波</span>
+        <div class="emp-bar"><div class="emp-fill" id="empFill"></div></div>
+        <button class="emp-ready-btn" id="empBtn" style="display:none;">空格释放!</button>
+      </div>
+    </div>
+
+    <div class="combo-hud">
+      <div class="combo-count" id="comboCount">0</div>
+      <div class="combo-sub">COMBO <span id="multTag">x1</span></div>
+      <div class="fever-badge" id="feverBadge">🔥 FEVER 狂热模式</div>
+    </div>
+
+    <div class="boss-alert-banner" id="bossAlertBanner">⚠️ PHASE 2 · 狂暴形态！</div>
+    <button class="kids-ult-btn" id="kidsUltBtn">🍒 空格释放必杀技!</button>
+
+    <!-- Dojo & Sprint View -->
+    <div id="textStage">
+      <div class="sprint-progress-bar">
+        <div class="sprint-progress-fill" id="progressFill"></div>
+      </div>
+      <div class="poly-choices-bar" id="polyChoicesBar">
+        <div class="poly-context-line" id="polyContextLine">📖 语境提示</div>
+        <div class="poly-options-row" id="polyOptionsRow"></div>
+      </div>
+      <div class="word-queue" id="wordQueue"></div>
+      <div class="word-hint-tag" id="wordHintTag">提示：直接用英文键盘输入拼音字母，遇到 ü 用 v 代替（如 女 = nv）</div>
+    </div>
+
+    <!-- Battle Canvas (Defense & Boss) -->
+    <canvas id="battleCanvas" width="1160" height="390"></canvas>
+
+    <!-- Start / Pause Overlay -->
+    <div class="stage-overlay" id="stageOverlay">
+      <h2 id="overlayTitle">🥋 欢迎来到指法道场</h2>
+      <p id="overlayDesc">结合主流打字软件的指法分区与游戏化连击机制。请将系统输入法切换至 <strong>英文模式 (ENG)</strong>，直接敲击对应拼音字母！</p>
+      <div class="tip-pills" id="overlayPills">
+        <span class="tip-pill">🎯 无需切换中文输入法</span>
+        <span class="tip-pill">🔤 ü 请按 V 键代替</span>
+        <span class="tip-pill">🎨 顶部随时定制专属皮肤</span>
+        <span class="tip-pill">👑 5大关卡Boss+自制Boss</span>
+      </div>
+      <button class="btn btn-primary" style="padding:12px 28px;font-size:15px;" id="overlayStartBtn">🚀 立即开始</button>
+    </div>
+  </section>
+
+  <!-- Virtual Keyboard & Hands Guide -->
+  <section class="keyboard-panel" id="keyboardPanel">
+    <div class="kb-top-row">
+      <div class="finger-callout">
+        <span class="finger-dot" id="fingerDot"></span>
+        <span id="fingerText">请把左手食指放在 F 键，右手食指放在 J 键（基准键位）</span>
+      </div>
+      <div class="kb-legend">
+        <span class="legend-chip"><span class="legend-swatch" style="background:var(--f-lp)"></span>左小指</span>
+        <span class="legend-chip"><span class="legend-swatch" style="background:var(--f-lr)"></span>左无名</span>
+        <span class="legend-chip"><span class="legend-swatch" style="background:var(--f-lm)"></span>左中指</span>
+        <span class="legend-chip"><span class="legend-swatch" style="background:var(--f-li)"></span>左食指</span>
+        <span class="legend-chip"><span class="legend-swatch" style="background:var(--f-ri)"></span>右食指</span>
+        <span class="legend-chip"><span class="legend-swatch" style="background:var(--f-rm)"></span>右中指</span>
+        <span class="legend-chip"><span class="legend-swatch" style="background:var(--f-rr)"></span>右无名</span>
+        <span class="legend-chip"><span class="legend-swatch" style="background:var(--f-rp)"></span>右小指</span>
+      </div>
+    </div>
+
+    <div class="kb-layout-wrap">
+      <div class="keyboard" id="virtualKeyboard"></div>
+
+      <div class="hands-diagram" aria-label="双手指法示意图">
+        <svg class="hand-svg" viewBox="0 0 140 120">
+          <text x="70" y="114" text-anchor="middle" fill="#94a3b8" font-size="11" font-weight="700">左手 LEFT</text>
+          <rect x="26" y="54" width="76" height="44" rx="18" fill="rgba(148,163,184,0.12)" stroke="rgba(148,163,184,0.3)" />
+          <rect id="f-lp" class="finger-shape" x="22" y="24" width="16" height="42" rx="8" />
+          <rect id="f-lr" class="finger-shape" x="42" y="12" width="17" height="52" rx="8.5" />
+          <rect id="f-lm" class="finger-shape" x="63" y="6" width="18" height="58" rx="9" />
+          <rect id="f-li" class="finger-shape" x="85" y="14" width="18" height="50" rx="9" />
+          <rect id="f-lt" class="finger-shape" x="106" y="48" width="17" height="36" rx="8.5" transform="rotate(24 114 66)" />
+        </svg>
+
+        <svg class="hand-svg" viewBox="0 0 140 120">
+          <text x="70" y="114" text-anchor="middle" fill="#94a3b8" font-size="11" font-weight="700">右手 RIGHT</text>
+          <rect x="38" y="54" width="76" height="44" rx="18" fill="rgba(148,163,184,0.12)" stroke="rgba(148,163,184,0.3)" />
+          <rect id="f-rt" class="finger-shape" x="17" y="48" width="17" height="36" rx="8.5" transform="rotate(-24 25 66)" />
+          <rect id="f-ri" class="finger-shape" x="37" y="14" width="18" height="50" rx="9" />
+          <rect id="f-rm" class="finger-shape" x="59" y="6" width="18" height="58" rx="9" />
+          <rect id="f-rr" class="finger-shape" x="81" y="12" width="17" height="52" rx="8.5" />
+          <rect id="f-rp" class="finger-shape" x="102" y="24" width="16" height="42" rx="8" />
+        </svg>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="app-footer" id="appFooter">
+  <span>打个字撒 · DigitZap v1.1 · 纯前端免费开源 · 存档仅保存在本地浏览器，不上传任何隐私 · 支持小学 1–6 年级课本与机房离线使用</span>
+  <span>·</span>
+  <button class="footer-link-btn" id="footerGradeBtn">🎓 切换年级</button>
+  <button class="footer-link-btn" id="footerBackupBtn">💾 备份/恢复存档</button>
+</footer>
+
+<!-- ==================== SKIN WORKSHOP MODAL ==================== -->
+<div class="modal-backdrop hidden" id="skinModal">
+  <div class="modal-card">
+    <div class="modal-header">
+      <h3>🎨 自定义皮肤工坊 (Skin Studio)</h3>
+      <button class="icon-btn" id="closeSkinBtn">✕</button>
+    </div>
+
+    <div class="form-section-title">✨ 精选主题皮肤（点击即时生效）</div>
+    <div class="skin-presets-grid" id="skinPresetsGrid"></div>
+
+    <div class="form-section-title">🎛️ DIY 专属配色调色板</div>
+    <div class="color-grid">
+      <label class="color-field">主背景色
+        <div class="color-input-wrap"><input type="color" id="skBgMain"><code id="skBgMainHex"></code></div>
+      </label>
+      <label class="color-field">面板底色
+        <div class="color-input-wrap"><input type="color" id="skBgPanel"><code id="skBgPanelHex"></code></div>
+      </label>
+      <label class="color-field">卡片/键帽色
+        <div class="color-input-wrap"><input type="color" id="skBgCard"><code id="skBgCardHex"></code></div>
+      </label>
+      <label class="color-field">主强调/激光色
+        <div class="color-input-wrap"><input type="color" id="skAccent1"><code id="skAccent1Hex"></code></div>
+      </label>
+      <label class="color-field">副强调/连击色
+        <div class="color-input-wrap"><input type="color" id="skAccent2"><code id="skAccent2Hex"></code></div>
+      </label>
+      <label class="color-field">主文字颜色
+        <div class="color-input-wrap"><input type="color" id="skText"><code id="skTextHex"></code></div>
+      </label>
+    </div>
+
+    <div class="form-section-title">⌨️ 键帽材质 · 战场粒子 · 炮台造型</div>
+    <div class="three-col">
+      <label class="form-field">键帽材质风格
+        <select id="skKeycap" class="styled-select">
+          <option value="mechanical">立体机械键帽 (3D)</option>
+          <option value="neon">赛博霓虹光边</option>
+          <option value="glass">玻璃拟态透明</option>
+          <option value="minimal">极简磨砂扁平</option>
+        </select>
+      </label>
+      <label class="form-field">战场背景特效
+        <select id="skCanvasFx" class="styled-select">
+          <option value="stars">🌌 星际跃迁</option>
+          <option value="sakura">🌸 落樱纷飞</option>
+          <option value="matrix">💻 代码矩阵雨</option>
+          <option value="grid">⚡ 赛博透视网格</option>
+        </select>
+      </label>
+      <label class="form-field">炮台与激光样式
+        <select id="skTurret" class="styled-select">
+          <option value="plasma">🚀 双管等离子炮</option>
+          <option value="railgun">🔫 电磁蓄能轨炮</option>
+          <option value="arc">⚡ 特斯拉电弧塔</option>
+        </select>
+      </label>
+    </div>
+
+    <div class="skin-import-box" id="skinImportBox">
+      <input type="text" id="skinImportInput" class="text-input" style="flex:1;min-width:0;font-size:12px;" placeholder="请粘贴他人分享的皮肤 JSON 配置码...">
+      <button class="btn btn-primary" id="applyImportSkinBtn" style="padding:7px 12px;font-size:12px;">✨ 立即应用</button>
+      <button class="icon-btn" id="cancelImportSkinBtn" style="height:32px;min-width:32px;padding:0;">✕</button>
+    </div>
+
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-top:4px;">
+      <button class="btn btn-secondary" id="resetSkinBtn">↩ 恢复默认赛博皮肤</button>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn btn-secondary" id="toggleImportSkinBtn">📥 导入皮肤码</button>
+        <button class="btn btn-secondary" id="copySkinBtn">📋 复制皮肤码</button>
+        <button class="btn btn-primary" id="saveSkinOkBtn">✅ 保存并应用</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== CUSTOM BOSS CREATOR MODAL ==================== -->
+<div class="modal-backdrop hidden" id="bossEditorModal">
+  <div class="modal-card">
+    <div class="modal-header">
+      <h3>🛠️ 自制关卡 Boss 编辑器</h3>
+      <button class="icon-btn" id="closeBossEditorBtn">✕</button>
+    </div>
+
+    <div class="two-col">
+      <label class="form-field">Boss 名称
+        <input type="text" id="cbName" class="text-input" placeholder="例如：暗影拼写魔王" maxlength="16">
+      </label>
+      <label class="form-field">Boss 称号 / 副标题
+        <input type="text" id="cbTitle" class="text-input" placeholder="例如：专治平翘舌与易错词" maxlength="20">
+      </label>
+    </div>
+
+    <div class="three-col">
+      <label class="form-field">外观造型
+        <select id="cbArchetype" class="styled-select">
+          <option value="mecha">🤖 绯红机甲</option>
+          <option value="dragon">🐉 苍穹翼龙</option>
+          <option value="core">🔮 混沌核心</option>
+          <option value="sword">⚔️ 墨影剑仙</option>
+          <option value="crab">🦀 铁甲巨蟹</option>
+        </select>
+      </label>
+      <label class="form-field">Boss 血量 (HP)
+        <input type="number" id="cbHp" class="text-input" value="220" min="80" max="800" step="20">
+      </label>
+      <label class="form-field">主题光效色
+        <div class="color-input-wrap"><input type="color" id="cbColor" value="#ec4899"><code id="cbColorHex">#ec4899</code></div>
+      </label>
+    </div>
+
+    <div class="two-col">
+      <label class="form-field">默认词库来源（自定义词条为空时使用）
+        <select id="cbPack" class="styled-select">
+          <option value="initials">声母与平翘舌专项</option>
+          <option value="finals">复韵母与前后鼻音</option>
+          <option value="daily">高频日常双字词</option>
+          <option value="idioms" selected>经典四字成语</option>
+          <option value="poetry">唐诗宋词名句</option>
+          <option value="tech">科技与游戏热词</option>
+          <option value="kids">少儿热门与校园趣味</option>
+        </select>
+      </label>
+      <label class="form-field">攻击节奏 (秒/次)
+        <select id="cbSpeed" class="styled-select">
+          <option value="9">轻松 (9秒蓄力)</option>
+          <option value="6.5" selected>标准 (6.5秒蓄力)</option>
+          <option value="4.5">狂暴 (4.5秒蓄力)</option>
+        </select>
+      </label>
+    </div>
+
+    <label class="form-field">专属自定义词条（可选，每行一条，格式：汉字=拼音，如 闪电=shandian 或 女神=nvshen）
+      <textarea id="cbWords" class="textarea-input" placeholder="打个字撒=dagezisa&#10;降龙十八掌=xianglongshibazhang&#10;绝对防御=jueduifangyu&#10;逆风翻盘=nifengfanpan"></textarea>
+    </label>
+
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <span style="font-size:12px;color:var(--text-secondary);">💾 保存后将出现在关卡列表最右侧，可随时挑战！</span>
+      <div style="display:flex;gap:8px;">
+        <button class="btn btn-secondary" id="cancelBossEditorBtn">取消</button>
+        <button class="btn btn-gold" id="saveCustomBossBtn">🔥 保存并立即迎战</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== BATTLE REPORT MODAL ==================== -->
+<div class="modal-backdrop hidden" id="resultModal">
+  <div class="modal-card">
+    <div class="modal-header">
+      <h3 id="resTitle">🎯 本局战绩报告</h3>
+      <button class="icon-btn" id="closeResultBtn">✕</button>
+    </div>
+
+    <div class="grade-banner">
+      <div>
+        <div style="font-size:12px;color:var(--text-secondary);" id="resLabel">综合评级 & 奖励</div>
+        <div style="font-size:18px;font-weight:800;margin-top:4px;" id="resSubtitle">手感火热，指法精准！</div>
+        <div style="font-size:13px;color:var(--accent-green);margin-top:4px;" id="resXpGain">+120 EXP</div>
+      </div>
+      <div class="grade-letter" id="resGrade">S</div>
+    </div>
+
+    <div class="result-grid">
+      <div class="result-box">
+        <div class="val cyan" id="resWpm">0</div>
+        <div class="lbl">汉字/分钟 (WPM)</div>
+      </div>
+      <div class="result-box">
+        <div class="val green" id="resAcc">100%</div>
+        <div class="lbl">击键正确率</div>
+      </div>
+      <div class="result-box">
+        <div class="val amber" id="resCombo">0</div>
+        <div class="lbl">最高连击</div>
+      </div>
+      <div class="result-box">
+        <div class="val pink" id="resScore">0</div>
+        <div class="lbl">最终得分</div>
+      </div>
+    </div>
+
+    <div class="weak-keys-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+        <span style="font-weight:700;">🔍 薄弱键位与指法诊断</span>
+        <button class="btn btn-secondary" id="resOpenHeatmapBtn" style="font-size:11px;padding:4px 10px;">🔥 查看26键热力图</button>
+      </div>
+      <div id="weakKeysSummary" style="color:var(--text-secondary);margin-top:4px;"></div>
+      <div class="weak-key-chips" id="weakKeyChips"></div>
+    </div>
+
+    <div style="display:flex;justify-content:flex-end;gap:10px;">
+      <button class="btn btn-secondary" id="resCloseOnlyBtn">返回选择</button>
+      <button class="btn btn-gold" id="resNextBossBtn" style="display:none;">👑 挑战下一关 Boss</button>
+      <button class="btn btn-primary" id="resRetryBtn">🔄 再来一局 (Enter)</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== PROFILE & ACHIEVEMENTS MODAL ==================== -->
+<div class="modal-backdrop hidden" id="profileModal">
+  <div class="modal-card" style="max-width:740px;">
+    <div class="modal-header">
+      <h3>🏆 玩家档案 · 26键指法热力图 & 成就</h3>
+      <button class="icon-btn" id="closeProfileBtn">✕</button>
+    </div>
+
+    <div class="modal-sub-tabs">
+      <button class="modal-sub-tab active" data-ptab="heatmap" id="ptabHeatmapBtn">🔥 26键指法热力图 & 诊断</button>
+      <button class="modal-sub-tab" data-ptab="overview" id="ptabOverviewBtn">🏆 生涯战绩 & 成就勋章</button>
+    </div>
+
+    <!-- Tab 1: 26-Key Finger Heatmap -->
+    <div id="profTabHeatmap" style="display:flex;flex-direction:column;gap:12px;">
+      <div class="heatmap-controls">
+        <div class="heatmap-mode-group">
+          <button class="hm-mode-btn active" data-hmode="acc">🎯 按正确率</button>
+          <button class="hm-mode-btn" data-hmode="speed">⚡ 按反应速度</button>
+        </div>
+        <div class="hm-legend" id="hmLegend">
+          <span><i class="hm-dot" style="background:#10b981;"></i>熟练</span>
+          <span><i class="hm-dot" style="background:#06b6d4;"></i>良好</span>
+          <span><i class="hm-dot" style="background:#f59e0b;"></i>偏慢/易错</span>
+          <span><i class="hm-dot" style="background:#ef4444;"></i>薄弱重点</span>
+          <span><i class="hm-dot" style="background:rgba(148,163,184,0.35);"></i>未练</span>
+        </div>
+      </div>
+
+      <div class="heatmap-kb" id="heatmapKb"></div>
+
+      <div class="hm-detail-bar" id="hmDetailBar">
+        <span style="color:var(--text-secondary);">👆 点击上方任意字母键，查看该键的归属手指、击键次数、正确率与反应速度</span>
+      </div>
+
+      <div class="finger-bars-grid" id="fingerBarsGrid"></div>
+
+      <div class="hm-advice-box">
+        <div style="flex:1;min-width:220px;">
+          <div style="font-size:13px;font-weight:800;color:var(--accent-amber);">💡 大白话指法诊断与训练建议</div>
+          <div id="hmAdviceText" style="font-size:12px;color:var(--text-primary);margin-top:4px;line-height:1.55;"></div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-secondary" id="clearHeatmapBtn" style="font-size:11px;padding:6px 10px;">重置热力图</button>
+          <button class="btn btn-gold" id="trainWeakKeysBtn">🎯 一键特训薄弱键</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tab 2: Lifetime Stats & Achievements -->
+    <div id="profTabOverview" style="display:none;flex-direction:column;gap:14px;">
+      <div class="result-grid">
+        <div class="result-box">
+          <div class="val cyan" id="profBestWpm">0</div>
+          <div class="lbl">历史最高 WPM</div>
+        </div>
+        <div class="result-box">
+          <div class="val amber" id="profBestCombo">0</div>
+          <div class="lbl">历史最高连击</div>
+        </div>
+        <div class="result-box">
+          <div class="val green" id="profTotalChars">0</div>
+          <div class="lbl">累计练习汉字</div>
+        </div>
+        <div class="result-box">
+          <div class="val pink" id="profBossKills">0</div>
+          <div class="lbl">击败 Boss 次数</div>
+        </div>
+      </div>
+
+      <div>
+        <div style="font-weight:700;margin-bottom:10px;font-size:14px;">成就解锁进度</div>
+        <div class="achievements-grid" id="achievementsGrid"></div>
+      </div>
+    </div>
+
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+      <div style="display:flex;gap:7px;flex-wrap:wrap;align-items:center;">
+        <button class="btn btn-secondary" id="exportSaveBtn" style="font-size:12px;">💾 导出备份存档</button>
+        <button class="btn btn-secondary" id="importSaveBtn" style="font-size:12px;">📂 恢复存档</button>
+        <input type="file" id="importSaveFile" accept=".json,application/json" style="display:none;">
+        <button class="btn btn-secondary" id="resetSaveBtn" style="font-size:12px;color:var(--accent-red);">清空存档</button>
+      </div>
+      <button class="btn btn-primary" id="closeProfileOkBtn">关闭</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== BLIND-BOX GACHA & ALBUM MODAL ==================== -->
+<div class="modal-backdrop hidden" id="gachaModal">
+  <div class="modal-card">
+    <div class="modal-header">
+      <h3>🎁 潮玩盲盒机 & 技能装备图鉴</h3>
+      <button class="icon-btn" id="closeGachaBtn">✕</button>
+    </div>
+
+    <div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+        <span style="font-weight:800;font-size:13px;color:var(--accent-amber);">🃏 出战被动技能槽（点击下方已解锁卡片装备/卸下，最多 2 张，全模式生效！）</span>
+      </div>
+      <div class="equip-slots-bar" id="equipSlotsBar"></div>
+    </div>
+
+    <div class="gacha-stage">
+      <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:center;">
+        <span class="coin-pill" id="gachaModalCoins">🪙 100 金币</span>
+        <span style="font-size:12px;color:var(--text-secondary);">打字即可赚金币 · 重复卡片自动返还 35 金币</span>
+      </div>
+      <div class="mystery-box" id="mysteryBoxIcon" title="点击拆盲盒">🎁</div>
+      <div class="gacha-reveal" id="gachaRevealBox">
+        <span class="rarity-badge rar-SSR" id="gachaRevealRar">SSR</span>
+        <div id="gachaRevealEmoji" style="font-size:44px;line-height:1.1;">🐉</div>
+        <div id="gachaRevealName" style="font-size:17px;font-weight:900;">末影像素龙</div>
+        <div id="gachaRevealDesc" style="font-size:12px;color:#cbd5e1;"></div>
+        <div id="gachaRevealStatus" style="font-size:12px;font-weight:800;color:#fbbf24;"></div>
+      </div>
+      <button class="gacha-open-btn" id="drawGachaBtn" style="padding:11px 26px;font-size:15px;">✨ 花费 100 金币拆一个盲盒！</button>
+    </div>
+
+    <div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <span style="font-weight:800;font-size:14px;">📖 我的潮玩盲盒图鉴</span>
+        <span id="albumProgressText" style="font-size:12px;color:var(--accent-cyan);font-weight:700;">已收集 0 / 16</span>
+      </div>
+      <div class="album-grid" id="albumGrid"></div>
+    </div>
+
+    <div style="display:flex;justify-content:flex-end;">
+      <button class="btn btn-primary" id="closeGachaOkBtn">继续去打字赚金币</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== PARENT DICTATION PACK EDITOR MODAL ==================== -->
+<div class="modal-backdrop hidden" id="tbEditorModal">
+  <div class="modal-card">
+    <div class="modal-header">
+      <h3>✏️ 家长自定义课本听写闯关包</h3>
+      <button class="icon-btn" id="closeTbEditorBtn">✕</button>
+    </div>
+
+    <div class="two-col">
+      <label class="form-field">听写包名称
+        <input type="text" id="tbCustomName" class="text-input" placeholder="例如：四上第3单元本周听写" maxlength="20">
+      </label>
+      <label class="form-field">课文 / 备注说明
+        <input type="text" id="tbCustomNote" class="text-input" placeholder="例如：周五语文听写重点易错词" maxlength="26">
+      </label>
+    </div>
+
+    <label class="form-field">输入生字词（每行一条，支持直接填纯汉字点下方「✨ 自动注音」，或按 汉字=拼音 填写，ü 用 v 代替）
+      <textarea id="tbCustomWords" class="textarea-input" style="min-height:135px;" placeholder="观潮=guanchao&#10;笼罩=longzhao&#10;嫩绿=nenv -> 嫩绿=nenlv&#10;或者直接每行输入词语后点“自动注音”：&#10;安静&#10;旅行&#10;观察&#10;丰收"></textarea>
+    </label>
+
+    <div id="tbAutoHint" style="font-size:12px;color:var(--accent-cyan);min-height:16px;"></div>
+
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+      <button class="btn btn-secondary" id="tbAutoPinyinBtn">✨ 常见字自动注音</button>
+      <div style="display:flex;gap:8px;">
+        <button class="btn btn-secondary" id="cancelTbEditorBtn">取消</button>
+        <button class="btn btn-primary" id="saveTbPackBtn">💾 保存并立即闯关</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== MISTAKE BOOK & DEMON BOSS MODAL ==================== -->
+<div class="modal-backdrop hidden" id="mistakeModal">
+  <div class="modal-card">
+    <div class="modal-header">
+      <h3>👾 专属错词本 & 错词大魔王</h3>
+      <button class="icon-btn" id="closeMistakeBtn">✕</button>
+    </div>
+
+    <div class="grade-banner" style="padding:14px 18px;">
+      <div>
+        <div style="font-size:12px;color:var(--text-secondary);">错词大魔王觉醒状态</div>
+        <div style="font-size:16px;font-weight:800;margin-top:3px;" id="mistakeStatusTitle">已捕获 0 个错词</div>
+        <div style="font-size:12px;color:var(--accent-amber);margin-top:3px;" id="mistakeStatusSub">积满 6 个错词即可觉醒 2 倍金币讨伐奖励！在战斗中无失误拼出即可净化该错词！</div>
+      </div>
+      <div style="font-size:44px;">👾</div>
+    </div>
+
+    <div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <span style="font-weight:800;font-size:13px;">📖 已记录的易错词条（按出错次数排序）</span>
+        <button class="btn btn-secondary" id="clearMistakeBtn" style="font-size:11px;padding:4px 10px;color:var(--accent-red);">清空错词本</button>
+      </div>
+      <div class="mistake-list" id="mistakeList"></div>
+    </div>
+
+    <div style="display:flex;justify-content:flex-end;gap:10px;">
+      <button class="btn btn-secondary" id="closeMistakeOkBtn">稍后再打</button>
+      <button class="btn btn-gold" id="fightMistakeBossBtn">⚔️ 立即讨伐错词大魔王！</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== DAILY 15-MIN CHECK-IN & EYE-CARE MODAL ==================== -->
+<div class="modal-backdrop hidden" id="dailyModal">
+  <div class="modal-card">
+    <div class="modal-header">
+      <h3>📅 每日 15 分钟打卡 · 护眼成长任务</h3>
+      <button class="icon-btn" id="closeDailyBtn">✕</button>
+    </div>
+
+    <div class="grade-banner" style="padding:14px 18px;">
+      <div style="flex:1;">
+        <div style="font-size:12px;color:var(--text-secondary);" id="dailyDateLabel">今日科学练字目标 · 15 分钟刚好护眼又高效</div>
+        <div style="font-size:19px;font-weight:900;margin-top:3px;" id="dailyProgressHeadline">今日已练 00:00 / 15:00</div>
+        <div class="task-prog-track" style="max-width:340px;height:9px;margin-top:7px;">
+          <div class="task-prog-fill" id="dailyMainFill" style="width:0%;"></div>
+        </div>
+        <div style="font-size:12px;color:var(--accent-green);font-weight:700;margin-top:6px;" id="dailyStreakLine">🔥 已连续打卡 0 天 · 今日护眼远眺 0 次</div>
+      </div>
+      <div style="text-align:center;padding-left:12px;">
+        <div style="font-size:40px;" id="dailyMainBadge">🌱</div>
+        <div style="font-size:11px;font-weight:800;color:var(--accent-amber);" id="dailyBadgeSub">加油冲刺</div>
+      </div>
+    </div>
+
+    <div>
+      <div style="font-weight:800;font-size:13px;margin-bottom:8px;">📆 近 7 天打卡日历（每天练满 15 分钟自动点亮印章）</div>
+      <div class="week-strip" id="dailyWeekStrip"></div>
+    </div>
+
+    <div>
+      <div style="font-weight:800;font-size:13px;margin-bottom:8px;">🎯 今日三连小任务（完成后领金币 & 免费盲盒大奖）</div>
+      <div class="daily-tasks-list" id="dailyTasksList"></div>
+    </div>
+
+    <div class="hm-detail-bar" style="padding:11px 14px;">
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <span style="font-weight:800;font-size:12px;">👀 护眼防沉迷提醒：</span>
+        <select id="eyeCareIntervalSel" class="styled-select" style="padding:5px 9px;font-size:12px;">
+          <option value="15">每 15 分钟自动暂停护眼（推荐）</option>
+          <option value="20">每 20 分钟自动暂停护眼</option>
+          <option value="10">每 10 分钟自动暂停护眼</option>
+          <option value="0">仅计时打卡，不自动暂停</option>
+        </select>
+      </div>
+      <button class="btn btn-secondary" id="startEyeRestNowBtn" style="font-size:12px;padding:6px 12px;border-color:var(--accent-green);color:var(--accent-green);">👀 立即远眺护眼 20 秒</button>
+    </div>
+
+    <div style="display:flex;justify-content:flex-end;">
+      <button class="btn btn-primary" id="closeDailyOkBtn">继续加油练习</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== 20-SEC EYE-CARE REST MODAL ==================== -->
+<div class="modal-backdrop hidden" id="eyeCareModal" style="z-index:85;">
+  <div class="modal-card eyecare-card">
+    <div style="font-size:46px;line-height:1;">🌲👀🌿</div>
+    <h3 style="font-size:22px;font-weight:900;color:#a7f3d0;" id="eyeCareTitle">护眼休息时间到啦！</h3>
+    <p style="font-size:14px;line-height:1.65;color:#d1fae5;" id="eyeCareDesc">
+      你已经专心练习满 <strong>15 分钟</strong> 啦！太棒了！<br>
+      现在请把视线移开屏幕，<strong>眺望窗外远景或绿色植物 20 秒</strong>，轻轻眨眨眼、转转眼球，保护明亮大眼睛～
+    </p>
+
+    <div class="eyecare-ring">
+      <div class="eyecare-sec" id="eyeCareCountdown">20</div>
+      <div style="font-size:11px;color:#a7f3d0;font-weight:700;">远眺倒计时(秒)</div>
+    </div>
+
+    <div class="task-prog-track" style="max-width:340px;margin:0 auto;height:9px;background:rgba(255,255,255,0.16);">
+      <div class="task-prog-fill" id="eyeCareBarFill" style="width:0%;background:linear-gradient(90deg,#34d399,#fbbf24);"></div>
+    </div>
+
+    <div id="eyeCareRewardMsg" style="font-size:13px;font-weight:800;color:#fde047;min-height:20px;">
+      完成 20 秒远眺护眼，立即领取 +25 护眼小卫士金币！
+    </div>
+
+    <div style="display:flex;justify-content:center;gap:10px;margin-top:4px;">
+      <button class="btn btn-secondary" id="eyeCareSkipBtn" style="background:rgba(255,255,255,0.12);color:#d1fae5;border-color:rgba(255,255,255,0.25);">稍后再休</button>
+      <button class="btn btn-gold" id="eyeCareDoneBtn" style="display:none;">✨ 眼睛充能完毕，继续冒险！</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== FIRST-TIME GRADE ONBOARDING MODAL ==================== -->
+<div class="modal-backdrop hidden" id="onboardingModal" style="z-index:90;">
+  <div class="modal-card" style="max-width:620px;text-align:center;">
+    <div style="font-size:40px;line-height:1;">🚀🌻📚</div>
+    <div>
+      <h3 style="font-size:21px;font-weight:900;">欢迎来到打个字撒 · DigitZap v1.1！</h3>
+      <p style="font-size:13px;color:var(--text-secondary);margin-top:6px;line-height:1.6;">
+        选择孩子目前的年级，系统将自动匹配对应<strong>统编版小学 1–6 年级语文课本生字</strong>，<br>并可直接带入「植物守卫战 / 光之巨人 / 方块矿洞」边玩边背！
+      </p>
+    </div>
+
+    <div class="grade-pick-grid">
+      <button class="grade-pick-card" data-onb-grade="g1a">
+        <span class="grade-pick-icon">🌱</span>
+        <div>
+          <div class="grade-pick-title">小学一年级</div>
+          <div class="grade-pick-sub">《小小的船》《四季》《春夏秋冬》《荷叶圆圆》等上下册 120 词</div>
+        </div>
+      </button>
+      <button class="grade-pick-card" data-onb-grade="g2a">
+        <span class="grade-pick-icon">🌻</span>
+        <div>
+          <div class="grade-pick-title">小学二年级</div>
+          <div class="grade-pick-sub">《小蝌蚪找妈妈》《黄山奇石》《神州谣》《雷雨》等上下册 120 词</div>
+        </div>
+      </button>
+      <button class="grade-pick-card" data-onb-grade="g3a">
+        <span class="grade-pick-icon">📘</span>
+        <div>
+          <div class="grade-pick-title">小学三年级</div>
+          <div class="grade-pick-sub">《大青树下的小学》《燕子》《赵州桥》等上下册 120 词</div>
+        </div>
+      </button>
+      <button class="grade-pick-card" data-onb-grade="g4a">
+        <span class="grade-pick-icon">📙</span>
+        <div>
+          <div class="grade-pick-title">小学四年级</div>
+          <div class="grade-pick-sub">《观潮》《爬山虎的脚》《纳米技术》等上下册 120 词</div>
+        </div>
+      </button>
+      <button class="grade-pick-card" data-onb-grade="g5a">
+        <span class="grade-pick-icon">📗</span>
+        <div>
+          <div class="grade-pick-title">小学五年级</div>
+          <div class="grade-pick-sub">《白鹭》《将相和》《草船借箭》《军神》等上下册 120 词</div>
+        </div>
+      </button>
+      <button class="grade-pick-card" data-onb-grade="g6a">
+        <span class="grade-pick-icon">📕</span>
+        <div>
+          <div class="grade-pick-title">小学六年级</div>
+          <div class="grade-pick-sub">《草原》《竹节人》《北京的春节》《匆匆》等上下册 120 词</div>
+        </div>
+      </button>
+    </div>
+
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:2px;flex-wrap:wrap;gap:8px;">
+      <span style="font-size:11.5px;color:var(--accent-amber);font-weight:700;">🎁 新手已赠送 100 金币，顶部「🃏 技能」可免费拆 1 个盲盒！</span>
+      <button class="btn btn-secondary" id="skipOnboardingBtn" style="font-size:12px;">先直接玩游戏 →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== IN-GAME CONFIRM MODAL ==================== -->
+<div class="modal-backdrop hidden" id="confirmModal" style="z-index:110;">
+  <div class="modal-card" style="max-width:440px;">
+    <div class="modal-header">
+      <h3 id="confirmModalTitle">⚠️ 请确认操作</h3>
+      <button class="icon-btn" id="closeConfirmBtn">✕</button>
+    </div>
+    <p id="confirmModalMsg" style="font-size:13.5px;color:var(--text-secondary);line-height:1.6;"></p>
+    <div style="display:flex;justify-content:flex-end;gap:9px;">
+      <button class="btn btn-secondary" id="confirmCancelBtn">取消</button>
+      <button class="btn btn-primary" id="confirmOkBtn">确定</button>
+    </div>
+  </div>
+</div>
+
+<script>
+{{SCRIPT_BUNDLE}}
+</script>
+</body>
+</html>

@@ -1,3 +1,6 @@
+# Build output (root index.html remains tracked for offline double-click & ./ deploy)
+dist/
+
 # Archives & local backups
 _archive/
 *.bak
