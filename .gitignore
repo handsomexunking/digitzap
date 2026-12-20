@@ -1,0 +1,21 @@
+# Archives & local backups
+_archive/
+*.bak
+*.tmp
+*.swp
+*.swo
+*~
+
+# OS metadata
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editor / IDE
+.vscode/
+.idea/
+
+# Local logs & temporary exports
+*.log
+digitzap-save-*.json
+pinyin-sonic-save-*.json
